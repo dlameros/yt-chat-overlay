@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Chat Overlay — Настройки</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f1117;
+      color: #f1f5f9;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      padding: 20px;
+      line-height: 1.45;
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.connected { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .dot.connecting { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.7); }
+    .dot.error { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 12px;
+      margin-bottom: 16px;
+      min-height: 18px;
+    }
+    .card {
+      background: #171a23;
+      border: 1px solid #262b3a;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b0d13;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    button:hover { background: #273549; border-color: #475569; }
+    button.primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+    button.primary:hover { background: #0369a1; }
+    button.danger { background: #7f1d1d; border-color: #b91c1c; color: #fecaca; }
+    button.danger:hover { background: #991b1b; }
+    button.active { background: #065f46; border-color: #10b981; color: #d1fae5; }
+    .slider-row {
+      margin-bottom: 12px;
+    }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #cbd5e1;
+    }
+    .slider-val {
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #0ea5e9;
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #0ea5e9;
+      cursor: pointer;
+    }
+    .obs-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0b0d13;
+      border: 1px solid #262b3a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: #7dd3fc;
+    }
+    .obs-url {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .obs-box button {
+      flex: none;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1><span id="status-dot" class="dot"></span>YT Chat Overlay</h1>
+  <div id="status-text" class="subtitle">Не подключено</div>
+
+  <div class="card">
+    <div class="card-title">Подключение к чату YouTube</div>
+    <label for="stream-url">Ссылка на стрим, ID видео или @канал</label>
+    <input id="stream-url" type="text" placeholder="https://youtube.com/watch?v=... или @ваш_канал" />
+    <div class="row">
+      <button id="btn-connect" class="primary">Подключить</button>
+      <button id="btn-disconnect">Отключить</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Управление виджетом</div>
+    <div class="row" style="margin-bottom: 8px;">
+      <button id="btn-edit">Перемещать виджет</button>
+      <button id="btn-test">Тест сообщения</button>
+    </div>
+    <div class="row">
+      <button id="btn-clear">Очистить чат</button>
+      <button id="btn-reset">Сбросить позицию</button>
+    </div>
+    <div class="hint">Хоткей <strong>Ctrl+Shift+C</strong> переключает режим перемещения и закрепления (click-through) прямо поверх игры.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Внешний вид и таймер</div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>Исчезновение сообщения</span>
+        <span id="val-lifetime" class="slider-val">15 сек</span>
+      </div>
+      <input id="rng-lifetime" type="range" min="0" max="60" step="1" value="15" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>Макс. сообщений на экране</span>
+        <span id="val-max" class="slider-val">7</span>
+      </div>
+      <input id="rng-max" type="range" min="1" max="15" step="1" value="7" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>Размер шрифта</span>
+        <span id="val-font" class="slider-val">16 px</span>
+      </div>
+      <input id="rng-font" type="range" min="12" max="28" step="1" value="16" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>Непрозрачность фона карточек</span>
+        <span id="val-opacity" class="slider-val">72%</span>
+      </div>
+      <input id="rng-opacity" type="range" min="0" max="95" step="1" value="72" />
+    </div>
+
+    <div class="toggle-row">
+      <span>Показывать аватарки</span>
+      <input id="chk-avatars" type="checkbox" checked />
+    </div>
+    <div class="toggle-row">
+      <span>Показывать значки ролей (модер, спонсор)</span>
+      <input id="chk-badges" type="checkbox" checked />
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Для вывода на стрим (OBS Browser Source)</div>
+    <div class="obs-box">
+      <span id="obs-url" class="obs-url">http://127.0.0.1:3939/overlay?obs=1</span>
+      <button id="btn-copy-obs">Копировать</button>
+    </div>
+    <div class="hint">Окно можно закрыть — виджет продолжит работать в трее возле часов.</div>
+  </div>
+
+  <script>
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const streamUrlInput = document.getElementById('stream-url');
+    const btnConnect = document.getElementById('btn-connect');
+    const btnDisconnect = document.getElementById('btn-disconnect');
+    const btnEdit = document.getElementById('btn-edit');
+    const btnTest = document.getElementById('btn-test');
+    const btnClear = document.getElementById('btn-clear');
+    const btnReset = document.getElementById('btn-reset');
+    const btnCopyObs = document.getElementById('btn-copy-obs');
+    const obsUrlEl = document.getElementById('obs-url');
+
+    const rngLifetime = document.getElementById('rng-lifetime');
+    const rngMax = document.getElementById('rng-max');
+    const rngFont = document.getElementById('rng-font');
+    const rngOpacity = document.getElementById('rng-opacity');
+    const chkAvatars = document.getElementById('chk-avatars');
+    const chkBadges = document.getElementById('chk-badges');
+
+    const valLifetime = document.getElementById('val-lifetime');
+    const valMax = document.getElementById('val-max');
+    const valFont = document.getElementById('val-font');
+    const valOpacity = document.getElementById('val-opacity');
+
+    function updateStatus(status) {
+      statusDot.className = 'dot';
+      if (status?.state === 'connected') statusDot.classList.add('connected');
+      else if (status?.state === 'connecting') statusDot.classList.add('connecting');
+      else if (status?.state === 'error') statusDot.classList.add('error');
+      statusText.textContent = status?.text || 'Не подключено';
+    }
+
+    function updateEditBtn(enabled) {
+      btnEdit.classList.toggle('active', Boolean(enabled));
+      btnEdit.textContent = enabled ? 'Закрепить виджет' : 'Перемещать виджет';
+    }
+
+    function applySettingsToUi(s) {
+      if (!s) return;
+      if (typeof s.streamUrl === 'string' && document.activeElement !== streamUrlInput) {
+        streamUrlInput.value = s.streamUrl;
+      }
+      rngLifetime.value = s.lifetimeSec ?? 15;
+      rngMax.value = s.maxMessages ?? 7;
+      rngFont.value = s.fontSize ?? 16;
+      rngOpacity.value = s.bgOpacity ?? 72;
+      chkAvatars.checked = s.showAvatars !== false;
+      chkBadges.checked = s.showBadges !== false;
+
+      valLifetime.textContent = Number(rngLifetime.value) === 0 ? 'Не скрывать' : `${rngLifetime.value} сек`;
+      valMax.textContent = rngMax.value;
+      valFont.textContent = `${rngFont.value} px`;
+      valOpacity.textContent = `${rngOpacity.value}%`;
+    }
+
+    function pushSettings() {
+      const partial = {
+        lifetimeSec: Number(rngLifetime.value),
+        maxMessages: Number(rngMax.value),
+        fontSize: Number(rngFont.value),
+        bgOpacity: Number(rngOpacity.value),
+        showAvatars: chkAvatars.checked,
+        showBadges: chkBadges.checked
+      };
+      applySettingsToUi(partial);
+      window.ytOverlay.saveSettings(partial);
+    }
+
+    rngLifetime.addEventListener('input', pushSettings);
+    rngMax.addEventListener('input', pushSettings);
+    rngFont.addEventListener('input', pushSettings);
+    rngOpacity.addEventListener('input', pushSettings);
+    chkAvatars.addEventListener('change', pushSettings);
+    chkBadges.addEventListener('change', pushSettings);
+
+    btnConnect.addEventListener('click', () => {
+      const url = streamUrlInput.value.trim();
+      window.ytOverlay.saveSettings({ streamUrl: url });
+      window.ytOverlay.connect(url);
+    });
+
+    streamUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btnConnect.click();
+    });
+
+    btnDisconnect.addEventListener('click', () => window.ytOverlay.disconnect());
+    btnEdit.addEventListener('click', () => window.ytOverlay.toggleEditMode());
+    btnTest.addEventListener('click', () => window.ytOverlay.sendTestMessage());
+    btnClear.addEventListener('click', () => window.ytOverlay.clearChat());
+    btnReset.addEventListener('click', () => window.ytOverlay.resetPosition());
+    btnCopyObs.addEventListener('click', async () => {
+      await window.ytOverlay.copyObsUrl();
+      const prev = btnCopyObs.textContent;
+      btnCopyObs.textContent = 'Скопировано!';
+      setTimeout(() => { btnCopyObs.textContent = prev; }, 1400);
+    });
+
+    window.ytOverlay.onStatus(updateStatus);
+    window.ytOverlay.onEditMode(updateEditBtn);
+    window.ytOverlay.onSettings(applySettingsToUi);
+
+    window.ytOverlay.getState().then((state) => {
+      applySettingsToUi(state.settings);
+      updateStatus(state.status);
+      updateEditBtn(state.editMode);
+      if (state.obsUrl) obsUrlEl.textContent = state.obsUrl;
+    });
+  </script>
+</body>
+</html>
