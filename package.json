@@ -1,0 +1,16 @@
+{
+  "name": "yt-chat-overlay",
+  "version": "1.0.0",
+  "description": "Transparent always-on-top YouTube Live Chat overlay for Windows + OBS Browser Source",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "youtubei.js": "^13.4.0"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5"
+  }
+}
